@@ -15,7 +15,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 
 authors = [
-    {name = "Preethi K M Ramanujam", email = "your.email@example.com"}
+    {name = "Preethi K M Ramanujam", email = "krpreethi17@gmail.com"}
 ]
 # License information
 license = "MIT"
@@ -32,6 +32,7 @@ dependencies = [
     "pydantic",
     "pypdf",
     "sentence-transformers",
+    "langchain-huggingface"
 ]
 
 # OPTIONAL DEPENDENCIES

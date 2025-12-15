@@ -14,12 +14,11 @@ dist/
 # ----------------------------------------------------------------------
 # 2. RAG SPECIFIC IGNORES (CRITICAL)
 # ----------------------------------------------------------------------
-# 🚨 Vector Store Persistence Directory (NEVER commit this)
+# 🚨 Vector Store Persistence Directory
 chroma_db/
 # Logs
 *.log
-build/
-*.egg-info/
+
 
 # 3. SECRETS AND ENVIRONMENT VARIABLES
 # ----------------------------------------------------------------------

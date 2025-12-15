@@ -43,11 +43,12 @@ def create_rag_chain():
     print(f"1. Loading vector store using {MODEL_SOURCE} embeddings...")
 
     if MODEL_SOURCE == "HUGGINGFACE":
-        from langchain_community.embeddings import HuggingFaceBgeEmbeddings
-        embedding_model = HuggingFaceBgeEmbeddings(
+        from langchain_huggingface import HuggingFaceEmbeddings
+        embedding_model = HuggingFaceEmbeddings(
             model_name="BAAI/bge-small-en-v1.5",
             encode_kwargs={'normalize_embeddings': True}
         )
+
 
         # Define LLM (Generation Model) for HuggingFace/Local
         from langchain_community.chat_models import ChatOllama
