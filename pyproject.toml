@@ -1,0 +1,60 @@
+# ----------------------------------------------------------------------
+# pyproject.toml
+# Defines project metadata and build system (PEP 621, 517).
+# ----------------------------------------------------------------------
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-langchain"
+version = "0.1.0"
+description = "A modular RAG system with LangChain, ChromaDB, and configurable models."
+readme = "README.md"
+requires-python = ">=3.9"
+
+authors = [
+    {name = "Preethi K M Ramanujam", email = "your.email@example.com"}
+]
+# License information
+license = "MIT"
+
+keywords = ["rag", "llm", "langchain", "vectorstore", "ai", "huggingface"]
+
+# CORE DEPENDENCIES
+dependencies = [
+    "langchain",
+    "langchain-openai",
+    "langchain-community",
+    "langchain-text-splitters",
+    "chromadb",
+    "pydantic",
+    "pypdf",
+    "sentence-transformers",
+]
+
+# OPTIONAL DEPENDENCIES
+[project.optional-dependencies]
+
+# Dependencies for local LLM generation
+ollama = [
+    "ollama",
+]
+# Dependencies for web scraping
+web = [
+    "beautifulsoup4",
+]
+dev = [
+    "pytest>=7.0",
+    "black>=23.0",
+]
+
+# ----------------------------------------------------------------------
+# Setuptools-Specific Configuration (Package Discovery)
+# This section MUST contain the 'packages' instruction for src-layout projects.
+# ----------------------------------------------------------------------
+[tool.setuptools]
+
+# Tell setuptools that the source code is located in the 'src' folder.
+packages = ["src"]

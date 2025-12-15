@@ -1,0 +1,42 @@
+# ----------------------------------------------------------------------
+# 1. CORE PYTHON IGNORES
+# ----------------------------------------------------------------------
+__pycache__/
+*.pyc
+venv/
+.venv/
+.Python
+build/
+develop-eggs/
+dist/
+*.egg-info/
+
+# ----------------------------------------------------------------------
+# 2. RAG SPECIFIC IGNORES (CRITICAL)
+# ----------------------------------------------------------------------
+# 🚨 Vector Store Persistence Directory (NEVER commit this)
+chroma_db/
+# Logs
+*.log
+build/
+*.egg-info/
+
+# 3. SECRETS AND ENVIRONMENT VARIABLES
+# ----------------------------------------------------------------------
+# 🚨 API Keys and Credentials
+.env
+.flaskenv
+secrets.toml
+# Any other file containing credentials
+*.key
+*.pem
+
+# 4. IDE AND OS SPECIFIC IGNORES
+# ----------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+
+# 5. JUPYTER/IPYTHON
+# ----------------------------------------------------------------------
+.ipynb_checkpoints/
