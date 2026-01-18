@@ -1,0 +1,169 @@
+ RAGAS Framework Explained
+
+  RAGAS (Retrieval Augmented Generation Assessment) is an open-source framework specifically designed to evaluate RAG pipelines. It uses LLMs to assess quality without needing human annotations for every test case.
+
+  Core Concept
+
+  Traditional evaluation requires human-labeled datasets. RAGAS uses LLMs as judges to automatically score your RAG system across multiple dimensions.
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │                      RAG Pipeline                           │
+  │                                                             │
+  │   Question ──► Retriever ──► Context ──► LLM ──► Answer    │
+  │                    │            │                  │        │
+  │                    ▼            ▼                  ▼        │
+  │              ┌─────────────────────────────────────────┐    │
+  │              │           RAGAS Evaluation              │    │
+  │              │                                         │    │
+  │              │  • Context Precision (retrieval)        │    │
+  │              │  • Context Recall (retrieval)           │    │
+  │              │  • Faithfulness (generation)            │    │
+  │              │  • Answer Relevancy (generation)        │    │
+  │              └─────────────────────────────────────────┘    │
+  └─────────────────────────────────────────────────────────────┘
+
+  ---
+  The 4 Core Metrics
+
+  1. Faithfulness (Detects Hallucination)
+
+  Question: Is the answer factually grounded in the retrieved context?
+
+  How it works:
+  1. Break the answer into individual statements
+  2. For each statement, check if it can be inferred from the context
+  3. Score = (statements supported by context) / (total statements)
+
+  Context: "Employees get 20 days PTO annually."
+  Answer: "Employees get 20 days PTO and can carry over 5 days."
+                           ✓ supported        ✗ not in context (hallucination)
+
+  Faithfulness = 1/2 = 0.5
+
+  ---
+  2. Answer Relevancy
+
+  Question: Does the answer actually address the question asked?
+
+  How it works:
+  1. Generate N hypothetical questions that the answer could be responding to
+  2. Calculate semantic similarity between original question and generated questions
+  3. Higher similarity = more relevant answer
+
+  Original Question: "What is the PTO policy?"
+  Answer: "The dress code is business casual."
+
+  Generated questions from answer:
+    - "What is the dress code?"
+    - "What should I wear to work?"
+
+  Similarity to original question = LOW → Answer Relevancy score is LOW
+
+  ---
+  3. Context Precision
+
+  Question: Are the retrieved documents relevant to answering the question?
+
+  How it works:
+  1. For each retrieved chunk, determine if it's relevant to the question
+  2. Weight by position (earlier = better, using precision@k)
+  3. Rewards retrievers that put relevant docs at the top
+
+  Question: "What is the PTO policy?"
+
+  Retrieved contexts:
+    1. "PTO policy grants 20 days..."     ✓ relevant
+    2. "Office hours are 9-5..."          ✗ irrelevant
+    3. "Submit PTO via Jira..."           ✓ relevant
+    4. "Parking is available..."          ✗ irrelevant
+
+  Context Precision = weighted average favoring position 1 > 2 > 3 > 4
+
+  ---
+  4. Context Recall
+
+  Question: Does the retrieved context contain all the information needed to answer?
+
+  How it works:
+  1. Break the ground truth answer into statements
+  2. Check if each statement can be attributed to the retrieved context
+  3. Score = (statements found in context) / (total ground truth statements)
+
+  Ground Truth: "Employees get 20 days PTO. Requests via Jira. 14 days advance notice."
+
+  Retrieved Context: "PTO policy grants 20 days. Submit requests through Jira."
+
+  Statements covered: 2/3
+  Context Recall = 0.67 (missing the 14-day notice info)
+
+  ---
+  How RAGAS Evaluates (Under the Hood)
+
+  # Simplified view of what RAGAS does internally
+
+  def evaluate_faithfulness(answer, context):
+      # Step 1: Extract claims from the answer
+      claims = llm("List all factual claims in this answer: " + answer)
+
+      # Step 2: Verify each claim against context
+      supported = 0
+      for claim in claims:
+          verdict = llm(f"Can this claim be inferred from the context?
+                         Claim: {claim}
+                         Context: {context}")
+          if verdict == "yes":
+              supported += 1
+
+      return supported / len(claims)
+
+  ---
+  Input Requirements
+
+  RAGAS needs 4 pieces of data for each test case:
+  ┌──────────────┬──────────────────────────┬────────────────────────────────────────┐
+  │    Field     │       Description        │              Required For              │
+  ├──────────────┼──────────────────────────┼────────────────────────────────────────┤
+  │ question     │ The user query           │ All metrics                            │
+  ├──────────────┼──────────────────────────┼────────────────────────────────────────┤
+  │ answer       │ LLM-generated response   │ Faithfulness, Answer Relevancy         │
+  ├──────────────┼──────────────────────────┼────────────────────────────────────────┤
+  │ contexts     │ List of retrieved chunks │ Faithfulness, Context Precision/Recall │
+  ├──────────────┼──────────────────────────┼────────────────────────────────────────┤
+  │ ground_truth │ Expected correct answer  │ Context Recall                         │
+  └──────────────┴──────────────────────────┴────────────────────────────────────────┘
+  eval_data = {
+      "question": ["What is PTO policy?"],
+      "answer": ["Employees receive 20 days PTO annually."],
+      "contexts": [["PTO policy grants 20 days paid leave..."]],
+      "ground_truth": ["20 days PTO plus 10 holidays annually."]
+  }
+
+  ---
+  When to Use Each Metric
+  ┌────────────────────────────────────┬───────────────────┐
+  │      Problem You're Debugging      │  Metric to Check  │
+  ├────────────────────────────────────┼───────────────────┤
+  │ LLM making things up               │ Faithfulness      │
+  ├────────────────────────────────────┼───────────────────┤
+  │ Answers don't address the question │ Answer Relevancy  │
+  ├────────────────────────────────────┼───────────────────┤
+  │ Retrieving irrelevant documents    │ Context Precision │
+  ├────────────────────────────────────┼───────────────────┤
+  │ Missing important information      │ Context Recall    │
+  └────────────────────────────────────┴───────────────────┘
+  ---
+  Limitations
+
+  1. LLM-as-judge bias - Evaluation quality depends on the judge LLM
+  2. Cost - Each evaluation makes multiple LLM calls
+  3. Ground truth needed - Context Recall requires human-written expected answers
+  4. Not deterministic - Scores may vary slightly between runs
+
+  ---
+  Quick Reference
+
+  Faithfulness      = Is answer grounded in context?     (no hallucination)
+  Answer Relevancy  = Does answer address the question?  (on-topic)
+  Context Precision = Are retrieved docs relevant?       (retriever quality)
+  Context Recall    = Is needed info in the context?     (retriever coverage)
+

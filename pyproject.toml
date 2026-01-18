@@ -27,12 +27,18 @@ dependencies = [
     "langchain",
     "langchain-openai",
     "langchain-community",
+    "langchain-experimental",
+    "langchain-chroma",
+    "langchain-core",
+    "langchain_huggingface",
     "langchain-text-splitters",
     "chromadb",
+    "rank_bm25",
     "pydantic",
     "pypdf",
     "sentence-transformers",
-    "langchain-huggingface"
+    "langchain-huggingface",
+    "streamlit>=1.28.0",
 ]
 
 # OPTIONAL DEPENDENCIES

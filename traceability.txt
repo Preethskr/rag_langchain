@@ -1,0 +1,91 @@
+ Source Attribution Implementation Complete
+
+  Sample Output
+
+  Q: What is the PTO policy?
+
+  Thinking...
+
+  Answer: Employees receive 20 days of paid time off annually, plus 10
+  standard national holidays. PTO requests must be submitted via Jira
+  at least 14 days in advance.
+
+  ============================================================
+  SOURCES
+  ============================================================
+
+  [corporate_handbook.pdf]
+    Rank #1 (Page 12):
+      "The company's PTO policy grants every employee 20 days of paid
+      time off annually, plus 10 standard national holidays. Requests
+      must be submitted via Jira 14 days in advance..."
+
+    Rank #3 (Page 15):
+      "All time-off requests should be coordinated with your manager
+      and submitted through the Jira ticketing system..."
+
+  [employee_guide.pdf]
+    Rank #2 (Page 3):
+      "New employees are eligible for PTO benefits starting from their
+      first day. The annual allocation is 20 days..."
+
+  ============================================================
+
+  Key Features
+  ┌───────────────────┬─────────────────────────────────────────────────────────────┐
+  │      Feature      │                         Description                         │
+  ├───────────────────┼─────────────────────────────────────────────────────────────┤
+  │ Source Grouping   │ Groups chunks by source file for readability                │
+  ├───────────────────┼─────────────────────────────────────────────────────────────┤
+  │ Page Numbers      │ Shows page number when available from PDF metadata          │
+  ├───────────────────┼─────────────────────────────────────────────────────────────┤
+  │ Relevance Ranking │ Displays rank (#1, #2, etc.) showing retrieval order        │
+  ├───────────────────┼─────────────────────────────────────────────────────────────┤
+  │ Snippets          │ Shows truncated preview of each chunk (configurable length) │
+  ├───────────────────┼─────────────────────────────────────────────────────────────┤
+  │ Toggle            │ sources on/off command to show/hide sources                 │
+  ├───────────────────┼─────────────────────────────────────────────────────────────┤
+  │ URL Support       │ Cleanly displays web URLs with domain + path                │
+  └───────────────────┴─────────────────────────────────────────────────────────────┘
+  Configuration Options
+
+  # In rag_app.py (lines 24-26)
+  SHOW_SOURCES = True       # Toggle source display globally
+  SNIPPET_LENGTH = 200      # Characters to show per chunk
+
+  Programmatic Access
+
+  from rag_app import query_with_sources
+
+  response = query_with_sources("What is the dress code?")
+
+  # Access the answer
+  print(response.answer)
+
+  # Iterate over sources
+  for source in response.sources:
+      print(f"File: {source.get_source_name()}")
+      print(f"Page: {source.page_number}")
+      print(f"Rank: {source.relevance_rank}")
+      print(f"Snippet: {source.get_snippet()}")
+
+  Data Classes Added
+
+  Source
+  ├── content          # Full chunk text
+  ├── source_file      # File path or URL
+  ├── page_number      # Page number (if PDF)
+  ├── chunk_index      # Index within document
+  ├── relevance_rank   # Position in retrieval results
+  ├── get_snippet()    # Truncated preview
+  └── get_source_name()# Clean display name
+
+  RAGResponse
+  ├── answer           # LLM-generated answer
+  ├── sources          # List[Source]
+  ├── question         # Original question
+  ├── format_sources() # Pretty-print sources
+  └── __str__()        # Full formatted output
+
+  This transparency helps users verify answers and builds trust - interviewers will appreciate this level of traceability in a RAG system.
+

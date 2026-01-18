@@ -39,3 +39,7 @@ Thumbs.db
 # 5. JUPYTER/IPYTHON
 # ----------------------------------------------------------------------
 .ipynb_checkpoints/
+
+# 6. Scoping
+Ideas.txt
+*.txt

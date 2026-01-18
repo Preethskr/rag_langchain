@@ -1,0 +1,82 @@
+import os
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings
+from langchain_community.vectorstores import Chroma
+
+# --- Configuration Constants ---
+# Use a subdirectory for cleaner project organization v
+DATA_PATH = "./data/"
+PDF_FILE = os.path.join(DATA_PATH, "paper.pdf")
+CHROMA_PERSIST_DIR = "./chroma_db"
+CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 200
+
+
+def create_dummy_pdf_file():
+    """Creates a dummy text file to simulate a PDF for demonstration."""
+    os.makedirs(DATA_PATH, exist_ok=True)
+    if not os.path.exists(PDF_FILE):
+        print(f"Creating dummy file: {PDF_FILE}")
+        # The content should be long enough to be chunked
+        content = (
+                "The company's **PTO policy** grants every employee 20 days of paid time off annually, "
+                "plus 10 standard national holidays. Requests must be submitted via Jira 14 days in advance. " * 5
+        )
+        content += "\n\n" * 2
+        content += (
+                "The **dress code** is business casual, allowing high-quality denim and collared shirts. "
+                "Formal attire is only required for client-facing events. " * 5
+        )
+        with open(PDF_FILE, "w", encoding="utf-8") as f:
+            f.write(content)
+
+
+def ingest_documents():
+    """
+    The main function to load, split, embed, and store documents.
+    """
+    print("--- Starting Document Ingestion ---")
+
+    # 1. Check for API Key (Essential for professionalism)
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise ValueError("OPENAI_API_KEY environment variable not set. Please set it.")
+
+    # Create the dummy file if needed
+    create_dummy_pdf_file()
+
+    # 2. Load the Document
+    print(f"1. Loading document from: {PDF_FILE}")
+    loader = PyPDFLoader(PDF_FILE)
+
+    # 3. Initialize the Text Splitter (Chunking)
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+        separators=["\n\n", "\n", " ", ""]
+    )
+
+    # 4. Load and Split
+    chunks = loader.load_and_split(text_splitter=text_splitter)
+    print(f"   -> Created {len(chunks)} chunks.")
+
+    # 5. Define the Embedding Model
+    print("2. Initializing OpenAI Embeddings...")
+    embedding_model = OpenAIEmbeddings(model="text-embedding-3-small")
+
+    # 6. Create and Persist the Vector Store (Embedding & Indexing)
+    print(f"3. Creating and persisting vector store to: {CHROMA_PERSIST_DIR}")
+    vectorstore = Chroma.from_documents(
+        documents=chunks,
+        embedding=embedding_model,
+        persist_directory=CHROMA_PERSIST_DIR
+    )
+    # This explicit call saves the index to disk
+    vectorstore.persist()
+    print("--- Ingestion Complete! Vector store saved. ---")
+
+
+if __name__ == "__main__":
+    # Ensure your OpenAI API key is set before running!
+    # os.environ["OPENAI_API_KEY"] = "YOUR_API_KEY" # Uncomment if setting key in script
+    ingest_documents()
