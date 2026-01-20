@@ -19,7 +19,7 @@ from langchain_core.embeddings import Embeddings
 CHROMA_PERSIST_DIR = "./chroma_db"
 
 # --- Model Provider Configuration ---
-# Set via environment variable: MODEL_PROVIDER=dev or MODEL_PROVIDER=prod
+#Can be Set via environment variable: MODEL_PROVIDER=dev or MODEL_PROVIDER=prod
 class ModelProvider(Enum):
     DEV = "dev"          # HuggingFace embeddings + Ollama (free, local)
     PROD = "prod"        # HuggingFace embeddings + Claude (paid, cloud)
