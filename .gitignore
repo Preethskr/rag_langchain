@@ -43,3 +43,7 @@ Thumbs.db
 # 6. Scoping
 Ideas.txt
 *.txt
+evaluation.txt
+traceability.txt
+ingest_data.py.bak
+rag_app.py.bak
